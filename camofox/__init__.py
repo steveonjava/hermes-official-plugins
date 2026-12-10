@@ -42,6 +42,7 @@ def register(ctx) -> None:
 
     from . import camofox_schemas as s
     from . import camofox_tools as t
+    from . import camofox_download as d
     from .camofox_cli import handle_cli, setup_cli
 
     ctx.register_auxiliary_task(
@@ -60,6 +61,7 @@ def register(ctx) -> None:
         (s.BROWSER_GET_IMAGES, t.handle_get_images, "🖼️"),
         (s.BROWSER_VISION, t.make_vision_handler(lambda: ctx.llm), "👁️"),
         (s.BROWSER_CONSOLE, t.handle_console, "🖥️"),
+        (d.BROWSER_DOWNLOAD, d.handle_download, "📥"),
     )
     for schema, handler, emoji in tools:
         ctx.register_tool(name=schema["name"], toolset=TOOLSET, schema=schema, handler=handler,
