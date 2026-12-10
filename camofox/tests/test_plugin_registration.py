@@ -11,7 +11,7 @@ import camofox_plugin
 EXPECTED_TOOLS = {
     "browser_navigate", "browser_snapshot", "browser_click", "browser_type", "browser_scroll",
     "browser_back", "browser_press", "browser_get_images", "browser_vision", "browser_console",
-    "browser_import_cookies",
+    "browser_import_cookies", "browser_download",
 }
 
 

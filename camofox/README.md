@@ -10,8 +10,8 @@ Hermes browses with a local anti-detection browser and no cloud dependency.
 
 It registers the browser tools skills already call, in the `camofox` toolset:
 `browser_navigate`, `browser_snapshot`, `browser_click`, `browser_type`, `browser_scroll`,
-`browser_back`, `browser_press`, `browser_get_images`, `browser_vision` and `browser_console`, plus
-`browser_import_cookies` when a Camofox API key is set.
+`browser_back`, `browser_press`, `browser_get_images`, `browser_vision`, `browser_console` and
+`browser_download`, plus `browser_import_cookies` when a Camofox API key is set.
 
 **If you already used Camofox with Hermes, you don't need to change anything:** `CAMOFOX_URL`, the
 other `CAMOFOX_*` variables and every `browser.camofox.*` config key work as before, and with
@@ -215,6 +215,33 @@ files are capped at 5 MB and 500 cookies, `domain_suffix` filters to one site, a
 never logged. Imported cookies belong to the session's Camofox user: with
 `browser.camofox.managed_persistence: true` later navigations keep that identity; with the default
 ephemeral identity they last only while the same Camofox session lives.
+
+## Downloading files
+
+`browser_download` saves a file the page offers, such as a bill PDF or a document export, to
+`<HERMES_HOME>/browser_downloads/` (mode 0700; files 0600). Give it exactly one of:
+
+- `ref`: the element from `browser_snapshot` that starts the download (a "Download PDF" button, an
+  export link, a menu item).
+- `url`: a link to download. The tool opens it from inside the current page with a hidden
+  `<a download>`, so the site's cookies and login apply. Prefer this to `browser_navigate` for direct
+  file links: navigating a tab to a file aborts the navigation.
+- `current_page: true`: save the PDF the tab is displaying (Camofox's
+  `POST /tabs/<tab>/fetch-current-resource`).
+
+It waits up to `timeout_seconds` (default 60, max 300) for a new completed download on the task's
+tab or on a popup the tab opened, then streams the bytes from
+`GET /tabs/<tab>/downloads/<id>/content` (50 MiB cap). Before saving, it checks the bytes against the
+size and SHA-256 that Camofox recorded. The result carries `path`, `bytes`, `sha256`, `mime_type` and
+`source_url`.
+
+- **Destination:** `subdir` is a relative directory under `browser_downloads`. Absolute paths, `..`,
+  backslashes and symlinked components are refused, never redirected. `filename` must be a bare name.
+- **No clobbering:** an existing file is never replaced; the new one is saved as `name-1.ext`, `name-2.ext`, ...
+- **No consuming:** the download list is read without `consume=true`. Records this call did not start
+  are left alone, and Camofox expires them after 15 minutes.
+- **Needs** camofox-browser 1.19 or later (download capture plus the `/content` route). For
+  browser-generated `blob:` attachments, Camofox also needs the `Download.saveAs()` capture fix.
 
 ## Configuration reference
 
